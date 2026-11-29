@@ -4,17 +4,15 @@ module App
   module Entities
     module Items
       class Item < Entity
-        attr_accessor :name
+        attr_accessor :name, :targeting_type
 
-        def initialize(...)
-          super(...)
-          @item = true
-          @collideable = false
-          @requires_target = false
-        end
-
-        def requires_target?
-          @requires_target
+        def initialize(*args, **kwargs, &block)
+          super(*args, **kwargs, &block)
+          @item = kwargs.item || true
+          @collideable = kwargs.collideable || false
+          @targeting_type = kwargs.targeting_type || nil
+          @w ||= kwargs.w || 1
+          @h ||= kwargs.h || 1
         end
 
         def pickup(consumer)

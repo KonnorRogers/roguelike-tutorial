@@ -15,7 +15,7 @@ module App
       MOVE_X = 16
       MOVE_Y = 16
 
-      attr_accessor :dungeon, :camera, :graph, :player, :healthbar, :floating_text, :game_log
+      attr_accessor :dungeon, :camera, :graph, :player, :healthbar, :floating_text, :game_log, :targeting_box
 
       def initialize(...)
         super(...)
@@ -96,14 +96,19 @@ module App
           use: proc { |item|
             @use_item = proc { |target|
               did_use = @player.use(item, target)
-              @did_take_turn = did_use
-              @item_menu.open = false
-              @item_menu.item = nil
-              @item_menu.item_index = nil
-              @item_menu.view = :item
+              if did_use
+                @did_take_turn = did_use
+                @item_menu.open = false
+                @item_menu.item = nil
+                @item_menu.item_index = nil
+                @item_menu.view = :item
+                @control_state = :playing
+              end
+
+              did_use
             }
 
-            if item.requires_target?
+            if item.targeting_type != nil
               @control_state = :targeting
               @item_menu.view = :confirm
             else
@@ -125,12 +130,8 @@ module App
           },
           confirm: proc {
             if @use_item
-              @use_item.call 
-              @use_item = nil
-              @item_menu.open = false
-              @item_menu.item = nil
-              @item_menu.item_index = nil
-              @did_take_turn = true
+              intersecting_box = @targeting_box.background
+              @use_item.call(intersecting_box)
             end
           },
           cancel: proc {
@@ -562,7 +563,7 @@ module App
             next if entity == @player
 
             # entities are stored for as simple numbers, so we don't need to convert
-            if entity.x == (intersecting_box.x / TILE_SIZE).floor && 
+            if entity.x == (intersecting_box.x / TILE_SIZE).floor &&
               entity.y == (intersecting_box.y / TILE_SIZE).floor
               target = true
               break

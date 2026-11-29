@@ -29,7 +29,7 @@ module App
           @max_turns = max_turns
           @name = NAME
           @maximum_range = 6
-          @requires_target = true
+          @targeting_type = :enemy
           set_sprite
         end
 
@@ -53,18 +53,27 @@ module App
           set_sprite
         end
 
-        def use(consumer, target)
-          target = nil
+        def use(consumer, coords)
           closest_distance = @maximum_range + 1.0
+          rect = {
+            x: (coords.x / TILE_SIZE).floor,
+            y: (coords.y / TILE_SIZE).floor,
+            w: (coords.w / TILE_SIZE).floor,
+            h: (coords.h / TILE_SIZE).floor,
+          }
 
-          @engine.dungeon.visible_entities.find { |e| e == target }
+          # @engine.dungeon.visible_entities
+          target = Geometry.find_intersect_rect(rect, @engine.dungeon.visible_entities)
 
           if target
+            @engine.game_log.log(
+              "Confusion scroll used"
+            )
             @engine.game_log.log(
               "#{target.type} is confused!"
             )
             @engine.floating_text.add("Confused!", entity: target, color: {r: 0, g: 0, b: 255, a: 255})
-            target.take_damage(consumer, self.damage)
+            # target.take_damage(consumer, self.damage)
             return true
           end
 

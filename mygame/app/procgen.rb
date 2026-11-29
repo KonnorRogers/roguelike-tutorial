@@ -5,6 +5,7 @@ require "app/entities/enemy"
 require "app/entities/items/health_potion"
 require "app/entities/items/lightning_potion"
 require "app/entities/items/confusion_scroll"
+require "app/entities/items/fireball"
 require "app/dungeon"
 
 module App
@@ -151,11 +152,15 @@ module App
 
           if chance < 0.7
             entity = App::Entities::Items::HealthPotion.new(engine: engine, amount: 4)
+          elsif chance < 0.8
+            entity = App::Entities::Items::Fireball.new(engine: engine)
           elsif chance < 0.9
             entity = App::Entities::Items::ConfusionScroll.new(engine: engine, max_turns: 4)
           else
             entity = App::Entities::Items::LightningPotion.new(engine: engine, damage: 20, maximum_range: 5)
           end
+
+          entity = App::Entities::Items::Fireball.new(engine: engine)
 
           entity.x = x
           entity.y = y

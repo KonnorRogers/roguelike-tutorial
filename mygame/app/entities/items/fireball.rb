@@ -1,0 +1,67 @@
+require "app/entities/items/item"
+
+module App
+  module Entities
+    module Items
+      class Fireball < Item
+        SPRITE = {
+          transparent: {
+            source_x: 255,
+            source_y: 187,
+            source_h: 16,
+            source_w: 16,
+            path: "sprites/kenney_1-bit-pack/tilesheet/colored-transparent.png"
+          }
+        }.freeze
+
+        NAME = "Fireball Scroll"
+
+        attr_accessor :engine
+
+        def initialize(engine:, **kwargs)
+          super(engine: engine, **kwargs)
+          @engine = engine
+          @name = NAME
+          @maximum_range = 6
+          @radius = 2
+          @targeting_type = :coordinates
+          set_sprite
+        end
+
+        def set_sprite
+          sprite = SPRITE[:transparent]
+          @source_x = sprite.source_x
+          @source_y = sprite.source_y
+          @source_h = sprite.source_h
+          @source_w = sprite.source_w
+          @path = sprite.path
+        end
+
+        def pickup(consumer)
+          super(consumer)
+
+          set_sprite
+        end
+
+        def drop(consumer)
+          super(consumer)
+          set_sprite
+        end
+
+        def use(consumer, target)
+          if target
+            @engine.game_log.log(
+              "#{@name} used!"
+            )
+            # @engine.floating_text.add("Confused!", entity: target, color: {r: 0, g: 0, b: 255, a: 255})
+            # target.take_damage(consumer, self.damage)
+            return true
+          end
+
+          false
+        end
+      end
+    end
+  end
+end
+

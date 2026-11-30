@@ -10,13 +10,13 @@ module App
         @engine = engine
         @dungeon = engine.dungeon
         # @combat_log = engine.combat_log
-        @collideable = true
-        @movement_cost = 10
-        @viewed = false
-        @item = false
-        @w ||= 1
-        @h ||= 1
-        @id ||= DR.create_uuid
+        @collideable ||= kwargs.collideable || true
+        @movement_cost ||= kwargs.movement_cost || 10
+        @viewed ||= kwargs.viewed || false
+        @item ||= kwargs.item || false
+        @w ||= kwargs.w || 1
+        @h ||= kwargs.h || 1
+        @id ||= kwargs.id || DR.create_uuid
       end
 
       # Return the distance between the current entity and the given (x, y) coordinate.

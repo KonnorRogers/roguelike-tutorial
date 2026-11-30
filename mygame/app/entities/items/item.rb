@@ -28,8 +28,8 @@ module App
         def drop(consumer)
           @x = consumer.x
           @y = consumer.y
-          # @w = 1
-          # @h = 1
+          @w = 1
+          @h = 1
           @engine.dungeon.entities << self
         end
 

@@ -102,6 +102,7 @@ module App
         @control_state = @control_states.playing
 
         add_item(:confusion_scroll)
+        add_item(:fireball)
 
         @inventory_buttons = {
           use: proc { |item|
@@ -600,7 +601,12 @@ module App
           item = @item_menu.item
 
           if item.targeting_type == :coordinate
-            target = handle_coordinate_targeting(item, intersecting_box)
+            target = {
+              x: (intersecting_box.x / TILE_SIZE).floor,
+              y: (intersecting_box.y / TILE_SIZE).floor,
+              w: (intersecting_box.w / TILE_SIZE).floor,
+              h: (intersecting_box.h / TILE_SIZE).floor,
+            }
           elsif item.targeting_type == :enemy
             target = handle_enemy_targeting(item, intersecting_box)
           end
@@ -796,9 +802,6 @@ module App
           end
         end
         target
-      end
-
-      def handle_coordinate_targeting(item, rect)
       end
     end
   end

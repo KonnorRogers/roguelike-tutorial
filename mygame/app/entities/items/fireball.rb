@@ -20,7 +20,7 @@ module App
           @engine = engine
         end
 
-        attr_accessor :engine
+        attr_accessor :engine, :radius
 
         def initialize(engine:, **kwargs)
           super(engine: engine, **kwargs)
@@ -28,6 +28,8 @@ module App
           @name = NAME
           @maximum_range = 8
           @targeting_type = :coordinate
+          @damage = 5
+          @radius = 1
           set_sprite
         end
 
@@ -72,6 +74,22 @@ module App
             # entity = @engine.scale_for_screen(target.serialize)
             # @engine.floating_text.add("Confused!!", entity: entity, color: {r: 0, g: 0, b: 255, a: 255})
             # Look for entities hit by fireball
+            rect = target.merge({
+              x: target.x - @radius,
+              y: target.y - @radius,
+              w: target.w + (@radius * 2),
+              h: target.h + (@radius * 2),
+            })
+            entities = Geometry.find_all_intersect_rect(rect, @engine.dungeon.visible_entities)
+
+            entities.each do |e|
+              next if e.dead?
+              next if e.item?
+
+              e.take_damage(consumer, @damage)
+            end
+
+
             return true
           end
 

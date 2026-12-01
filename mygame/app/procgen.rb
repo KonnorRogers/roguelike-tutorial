@@ -245,6 +245,23 @@ module App
     def self.generate_walls(tiles)
       walls = {}
 
+      directions = [
+        [ 1,  0], # left
+        [-1,  0], # right
+        [ 0,  1], # up
+        [ 0, -1], # down
+        [ 1,  1], # top-right
+        [ -1, 1], # top-left
+        [ 1,  -1], # bottom-right
+        [ -1, -1], # bottom-left
+      ]
+
+      direction_key = {
+        -1 => :bottom,
+        0  => :middle,
+        1  => :top,
+      }
+
       tiles.each do |x, hash|
         right_tile = tiles[x + 1]
         left_tile = tiles[x - 1]
@@ -300,6 +317,13 @@ module App
           end
         end
       end
+
+      # tiles.each do |x, hash|
+      #   right_tile = tiles[x + 1]
+      #   left_tile = tiles[x - 1]
+
+      #   hash.each do |y, tile|
+      #     center_tile = tiles[x]
       walls
     end
 

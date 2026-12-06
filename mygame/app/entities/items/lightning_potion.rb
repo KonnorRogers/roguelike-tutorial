@@ -89,7 +89,7 @@ module App
               "A lighting bolt strikes the #{target.type} with a loud thunder, for #{@damage} damage!"
             )
             @engine.floating_text.add("#{@damage}", entity: target, color: {r: 255, g: 0, b: 0, a: 255})
-            target.take_damage(consumer, self.damage)
+            target.take_damage(consumer, self.damage, type: :lightning)
             return true
           end
 

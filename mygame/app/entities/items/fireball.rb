@@ -28,7 +28,7 @@ module App
           @name = NAME
           @maximum_range = 8
           @targeting_type = :coordinate
-          @damage = 5
+          @damage = 2
           @radius = 1
           set_sprite
         end
@@ -86,7 +86,16 @@ module App
               next if e.dead?
               next if e.item?
 
-              e.take_damage(consumer, @damage)
+              damage = e.take_damage(consumer, @damage, type: :fire)
+              if @engine.player == e
+                @engine.game_log.log(
+                  "You are engulfed in a fiery explosion, taking #{damage} damage!"
+                )
+              else
+                @engine.game_log.log(
+                  "The #{e.type} is engulfed in a fiery explosion, taking #{damage} damage!"
+                )
+              end
             end
 
 

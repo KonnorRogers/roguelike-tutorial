@@ -10,6 +10,22 @@ require "app/dungeon"
 
 module App
   module Procgen
+    CARDINAL_DIRECTIONS = [
+      [ 1,  0], # left -> 1
+      [-1,  0], # right -> 2
+      [ 0,  1], # up -> 4
+      [ 0, -1], # down -> 8
+    ]
+
+    ORDINAL_DIRECTIONS = [
+      [ -1, 1], # top-left -> 16
+      [ 1,  1], # top-right -> 32
+      [ -1, -1], # bottom-left -> 64
+      [ 1,  -1], # bottom-right -> 128
+    ]
+
+    DIRECTIONS = [].concat(CARDINAL_DIRECTIONS).concat(ORDINAL_DIRECTIONS)
+
     def self.generate_dungeon(
       engine:,
       max_rooms:,
@@ -245,86 +261,50 @@ module App
     def self.generate_walls(tiles)
       walls = {}
 
-      directions = [
-        [ 1,  0], # left
-        [-1,  0], # right
-        [ 0,  1], # up
-        [ 0, -1], # down
-        [ 1,  1], # top-right
-        [ -1, 1], # top-left
-        [ 1,  -1], # bottom-right
-        [ -1, -1], # bottom-left
-      ]
+      # PASS 1: Generate wall positions
+      tiles.each do |x, column|
+        column.each do |y, _tile|
+          DIRECTIONS.each do |dx, dy|
+            nx = x + dx
+            ny = y + dy
 
-      direction_key = {
-        -1 => :bottom,
-        0  => :middle,
-        1  => :top,
-      }
+            neighbor = tiles[nx] && tiles[nx][ny]
 
-      tiles.each do |x, hash|
-        right_tile = tiles[x + 1]
-        left_tile = tiles[x - 1]
-
-        hash.each do |y, tile|
-          center_tile = tiles[x]
-
-          if left_tile == nil
-            # Need to find the max_y and do that N times
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y, type: :brick, direction: :middle_middle), walls: walls)
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y + 1, type: :brick, direction: :middle_middle), walls: walls)
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y - 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if right_tile == nil
-            # Need to find the max_y and do that N times
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y, type: :brick, direction: :middle_middle), walls: walls)
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y + 1, type: :brick, direction: :middle_middle), walls: walls)
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y - 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-
-          if left_tile && left_tile[y] == nil
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if left_tile && left_tile[y - 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y - 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if left_tile && left_tile[y + 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x - 1, y: y + 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if right_tile && right_tile[y] == nil
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if right_tile && right_tile[y - 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y - 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if right_tile && right_tile[y + 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x + 1, y: y + 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if center_tile[y + 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x, y: y + 1, type: :brick, direction: :middle_middle), walls: walls)
-          end
-
-          if center_tile[y - 1] == nil
-            add_wall(App::Tiles::Wall.new(x: x, y: y - 1, type: :brick, direction: :middle_middle), walls: walls)
+            unless neighbor
+              add_wall(
+                App::Tiles::Wall.new(
+                  x: nx,
+                  y: ny,
+                  type: :brick,
+                  direction: :middle_middle
+                ),
+                walls: walls
+              )
+            end
           end
         end
       end
 
-      # tiles.each do |x, hash|
-      #   right_tile = tiles[x + 1]
-      #   left_tile = tiles[x - 1]
+      # This is where we'd assign walls, but the logic is annoying.
+      # walls.each do |x, column|
+      #   column.each do |y, wall|
+      #     # mask = wall_bitmask(x, y, tiles)
+      #     # wall.direction = wall_direction(mask)
+      #     wall.direction = wall_direction(wall, tiles, walls)
+      #     wall.update_self
+      #   end
+      # end
 
-      #   hash.each do |y, tile|
-      #     center_tile = tiles[x]
       walls
+    end
+
+    def self.wall_direction(wall, tiles, walls)
+      :middle_middle
+    end
+
+    def self.wall_at?(walls, x, y)
+      column = walls[x]
+      column && column[y]
     end
 
     # Bresenham's line algorithm implementation

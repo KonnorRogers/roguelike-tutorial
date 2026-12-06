@@ -181,8 +181,11 @@ module App
           amount_recovered
         end
 
-        def take_damage(_attacker, damage)
-          @health -= damage
+        def take_damage(_attacker, damage, type:)
+          # TODO: add type based calculations
+          damage_taken = (damage - @defense).clamp(0, damage)
+          self.health -= damage_taken
+          return damage_taken # when this gets calculated by mitigation, we can return a proper value.
         end
 
         def health

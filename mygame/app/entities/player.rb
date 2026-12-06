@@ -16,7 +16,7 @@ module App
         @health = 5
         @max_health = 5
         @power = 400
-        @defense = 0
+        @defense = 2
         @speed = 1
 
         @entity_type = :player
@@ -30,19 +30,22 @@ module App
 
       def attack(entity:)
         if entity.is_a?(Enemy)
-          entity.take_damage(self, @power)
+          damage = entity.take_damage(self, @power, type: :normal)
+
+          entity = @engine.scale_for_screen(entity.serialize)
+          @engine.floating_text.add("#{damage}", entity: entity, color: {r: 255, g: 255, b: 255, a: 255})
+
+          puts entity
+          if damage > 0
+            @engine.game_log.log("You hit #{entity.type} for #{damage}", type: :enemy_hit)
+          else
+            @engine.game_log.log("You hit #{entity.type}, but it does no damage.", type: :enemy_hit)
+          end
+
           true
         else
           false
         end
-      end
-
-      def take_damage(attacker, damage)
-        self.health -= damage
-
-        entity = @engine.scale_for_screen(self.serialize)
-        @engine.floating_text.add("#{damage}", entity: entity, color: {r: 255, g: 0, b: 0, a: 255})
-        @engine.game_log.log("#{attacker.type} hit you for #{damage}", type: :player_hit)
       end
 
       def health=(val)

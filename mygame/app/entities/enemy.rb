@@ -70,18 +70,18 @@ module App
         @statuses[:confused]
       end
 
-      def take_damage(_attacker, damage)
-        self.health -= damage
-
-        entity = @engine.scale_for_screen(self.serialize)
-        @engine.floating_text.add("#{damage}", entity: entity, color: {r: 255, g: 255, b: 255, a: 255})
-        @engine.game_log.log("You hit #{entity.type} for #{damage}", type: :enemy_hit)
-      end
-
       def attack(entity:)
         if entity == @dungeon.player
-          entity.take_damage(self, @power)
+          damage = entity.take_damage(self, @power, type: :normal)
 
+          entity = @engine.scale_for_screen(self.serialize)
+          @engine.floating_text.add("#{damage}", entity: entity, color: {r: 255, g: 0, b: 0, a: 255})
+
+          if damage > 0
+            @engine.game_log.log("#{self.type} hit you for #{damage}.", type: :player_hit)
+          else
+            @engine.game_log.log("#{self.type} hit you, but you take no damage.", type: :player_hit)
+          end
           true
         else
           false
